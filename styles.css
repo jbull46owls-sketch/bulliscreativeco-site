@@ -302,7 +302,6 @@ main > section {
 .plan .price span { font-family: var(--sans); font-size: 0.9375rem; color: var(--muted); margin-left: 6px; }
 .plan p { color: var(--muted); max-width: 48ch; }
 .plan .price { color: var(--ink); }
-.plan__add { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 0.9375rem; }
 
 @media (max-width: 860px) {
   .pricing__spec { grid-template-columns: 1fr; justify-items: start; }
