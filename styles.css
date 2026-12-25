@@ -392,6 +392,8 @@ main > section {
 .field input[aria-invalid="true"] { border-color: oklch(0.7 0.16 30); }
 .field__error { font-size: 0.875rem; color: oklch(0.78 0.13 35); }
 .form .btn { justify-self: start; margin-top: 6px; }
+.form__trap { position: absolute; left: -9999px; }
+.form .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }
 .form__status { font-size: 0.9375rem; color: var(--muted); min-height: 1.5em; }
 .form__status a { color: var(--gold); }
 @media (max-width: 860px) {

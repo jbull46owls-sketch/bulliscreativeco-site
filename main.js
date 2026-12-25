@@ -1,5 +1,6 @@
 (() => {
   const EMAIL = "jackbullis@bulliscreativeco.com";
+  const FORM_URL = "https://bullis-spec-form.jbull46owls.workers.dev/"; // source: worker/spec-form.js
 
   // Nav border once the page leaves the top (no scroll listener).
   const nav = document.querySelector(".nav");
@@ -31,7 +32,7 @@
     hero.setAttribute("controls", "");
   }
 
-  // Spec-ad form: validates, then opens the visitor's email app with a filled-in message.
+  // Spec-ad form: validates, then sends the request. If sending fails, offers a filled-in email instead.
   const form = document.getElementById("spec-form");
   const status = document.getElementById("form-status");
   if (form) {
@@ -59,8 +60,12 @@
       });
     });
 
-    form.addEventListener("submit", (e) => {
+    const button = form.querySelector('button[type="submit"]');
+    let sending = false;
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (sending) return;
       const bad = required.filter((n) => !check(n));
       if (bad.length) {
         form.elements[bad[0]].focus();
@@ -75,8 +80,28 @@
         `Brand website: ${f.brand.trim()}`,
         `Product to feature: ${f.product.trim() || "Your pick"}`,
       ].join("\n");
-      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      status.innerHTML = `Your email app should open with this filled in. If it didn't, email <a href="mailto:${EMAIL}">${EMAIL}</a>.`;
+      sending = true;
+      button.setAttribute("aria-disabled", "true");
+      status.textContent = "Sending\u2026";
+      try {
+        const res = await fetch(FORM_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(f),
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!res.ok) throw new Error(`form ${res.status}`);
+        form.reset();
+        status.textContent = "Got it. I'll reply by email.";
+      } catch {
+        const link = document.createElement("a");
+        link.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        link.textContent = EMAIL;
+        status.replaceChildren("That didn't send. Try again, or email ", link, ".");
+      } finally {
+        sending = false;
+        button.removeAttribute("aria-disabled");
+      }
     });
   }
 
